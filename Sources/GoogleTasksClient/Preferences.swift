@@ -30,7 +30,7 @@ final class Preferences: ObservableObject {
     static let shared = Preferences()
     private let defaults = UserDefaults.standard
 
-    /// 0 = Apple's clear Liquid Glass, 0.5 = regular Liquid Glass, 1 = tinted, nearly solid.
+    /// 0 = tinted clear Liquid Glass, 0.5 = frosted as well, 1 = nearly solid.
     @Published var opacity: Double { didSet { defaults.set(opacity, forKey: "opacity") } }
     @Published var theme: ThemeMode { didSet { defaults.set(theme.rawValue, forKey: "theme") } }
     @Published var textSize: Double { didSet { defaults.set(textSize, forKey: "textSize") } }
