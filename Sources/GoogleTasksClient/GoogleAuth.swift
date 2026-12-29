@@ -142,10 +142,10 @@ final class GoogleAuth: ObservableObject {
         dropSession()
         guard let token else { return }
         revokeFailed = false
-        let started = session
         Task {
             let revoked = await Self.revoke(token)
-            if !revoked, session == started { revokeFailed = true }
+            // Signed in again meanwhile: the app is meant to be connected.
+            if !revoked, !isSignedIn { revokeFailed = true }
         }
     }
 

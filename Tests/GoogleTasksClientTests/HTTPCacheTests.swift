@@ -56,7 +56,7 @@ import Testing
     /// What earlier versions left behind, next to a file that isn't ours to delete.
     private func seedLegacyCache(in directory: URL) throws {
         try FileManager.default.createDirectory(at: directory.appendingPathComponent("fsCachedData"), withIntermediateDirectories: true)
-        for name in ["Cache.db", "Cache.db-shm", "Cache.db-wal", "fsCachedData/ABC", "other"] {
+        for name in ["Cache.db", "Cache.db-shm", "Cache.db-wal", "fsCachedData/ABC", "Cache.db.other"] {
             try Data("x".utf8).write(to: directory.appendingPathComponent(name))
         }
     }
@@ -66,7 +66,7 @@ import Testing
         defer { try? FileManager.default.removeItem(at: directory) }
         try seedLegacyCache(in: directory)
         HTTP.removeLegacyCache(in: directory)
-        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path) == ["other"])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path) == ["Cache.db.other"])
         HTTP.removeLegacyCache(in: directory.appendingPathComponent("missing"))
     }
 
@@ -78,7 +78,7 @@ import Testing
         let store = TaskStore(auth: auth, api: FakeTasks(), defaults: UserDefaults(suiteName: "GoogleTasksClientTests-" + UUID().uuidString)!,
                               cacheURL: nil, httpCacheDirectory: directory)
         auth.subject.send(false)
-        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path) == ["other"])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path) == ["Cache.db.other"])
         _ = store
     }
 }

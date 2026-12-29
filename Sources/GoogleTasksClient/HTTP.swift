@@ -16,11 +16,10 @@ enum HTTP {
             .appendingPathComponent(id, isDirectory: true)
     }
 
-    /// Deletes the cache files (`Cache.db`, its `-shm` and `-wal`, `fsCachedData`) and nothing else in there.
+    /// Deletes the cache files and nothing else in there.
     static func removeLegacyCache(in directory: URL) {
-        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
-        for file in files where file.lastPathComponent.hasPrefix("Cache.db") || file.lastPathComponent == "fsCachedData" {
-            try? FileManager.default.removeItem(at: file)
+        for name in ["Cache.db", "Cache.db-shm", "Cache.db-wal", "Cache.db-journal", "fsCachedData"] {
+            try? FileManager.default.removeItem(at: directory.appendingPathComponent(name))
         }
     }
 }
