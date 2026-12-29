@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        if let directory = HTTP.legacyCacheDirectory { HTTP.removeLegacyCache(in: directory) }
         store = TaskStore(auth: auth, api: TasksAPI(auth: auth))
         panel = PanelController(store: store, auth: auth, menu: buildStatusMenu())
 

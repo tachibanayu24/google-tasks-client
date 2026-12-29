@@ -16,7 +16,8 @@ import Testing
 
     func makeStore() async -> TaskStore {
         let defaults = UserDefaults(suiteName: "GoogleTasksClientTests-" + UUID().uuidString)!
-        let store = TaskStore(auth: auth, api: google, defaults: defaults, cacheURL: nil, reconcileDelay: .zero)
+        let store = TaskStore(auth: auth, api: google, defaults: defaults, cacheURL: nil, httpCacheDirectory: nil,
+                              reconcileDelay: .zero)
         await store.refresh()
         store.select(listID: inbox)
         return store
@@ -209,7 +210,8 @@ import Testing
 
     @Test func aNewListStaysSelectedAcrossRelaunch() async {
         let defaults = UserDefaults(suiteName: "GoogleTasksClientTests-" + UUID().uuidString)!
-        let store = TaskStore(auth: auth, api: google, defaults: defaults, cacheURL: nil, reconcileDelay: .zero)
+        let store = TaskStore(auth: auth, api: google, defaults: defaults, cacheURL: nil, httpCacheDirectory: nil,
+                              reconcileDelay: .zero)
         await store.refresh()
         store.createList(title: "Groceries")
         await store.settle()

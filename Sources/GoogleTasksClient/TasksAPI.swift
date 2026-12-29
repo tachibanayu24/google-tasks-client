@@ -25,7 +25,11 @@ struct TaskItem: Codable, Identifiable, Equatable {
         var type: String?
         var description: String?
         var link: String?
+
+        var url: URL? { link.flatMap(URL.init(webLink:)) }
     }
+
+    var webViewURL: URL? { webViewLink.flatMap(URL.init(webLink:)) }
 
     var isCompleted: Bool { status == "completed" }
 
@@ -61,6 +65,14 @@ struct TaskItem: Codable, Identifiable, Equatable {
     }()
 }
 
+extension URL {
+    /// Links come from the server, and opening one can launch any app: only web pages are let through.
+    init?(webLink: String) {
+        self.init(string: webLink)
+        guard let scheme = scheme?.lowercased(), ["https", "http"].contains(scheme) else { return nil }
+    }
+}
+
 extension ISO8601DateFormatter {
     nonisolated(unsafe) static let withFractions: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
@@ -90,11 +102,19 @@ protocol TasksService {
     func moveTask(in list: String, id: String, parent: String?, previous: String?, toList: String?) async throws -> TaskItem
 }
 
+/// Where `TasksAPI` gets its access tokens (a protocol so tests don't need a Google session).
+@MainActor
+protocol AccessTokenSource {
+    func validAccessToken(forceRefresh: Bool) async throws -> String
+}
+
+extension GoogleAuth: AccessTokenSource {}
+
 /// Thin async wrapper over https://tasks.googleapis.com/tasks/v1.
 @MainActor
 struct TasksAPI: TasksService {
-    let auth: GoogleAuth
-    private let base = URL(string: "https://tasks.googleapis.com/tasks/v1/")!
+    let auth: AccessTokenSource
+    var base = URL(string: "https://tasks.googleapis.com/tasks/v1/")!
 
     private struct Page<T: Decodable>: Decodable {
         var items: [T]?
@@ -188,7 +208,7 @@ struct TasksAPI: TasksService {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
-        let (data, response) = try await URLSession.shared.data(for: req)
+        let (data, response) = try await HTTP.session.data(for: req)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401, !retrying {
             return try await send(method, path, query: query, body: body, retrying: true)

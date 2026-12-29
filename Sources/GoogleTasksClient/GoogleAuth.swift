@@ -40,6 +40,8 @@ final class GoogleAuth: ObservableObject {
     @Published private(set) var client: OAuthClient?
     @Published private(set) var isSignedIn = false
     @Published private(set) var isSigningIn = false
+    /// The last sign-out couldn't revoke the token, so Google still lists the app as connected.
+    @Published private(set) var revokeFailed = false
 
     private var refreshToken: String?
     private var accessToken: String?
@@ -126,6 +128,7 @@ final class GoogleAuth: ObservableObject {
         accessToken = token.access_token
         accessTokenExpiry = Date().addingTimeInterval(TimeInterval(token.expires_in ?? 3600) - 60)
         persist()
+        revokeFailed = false
         isSignedIn = true
     }
 
@@ -135,14 +138,27 @@ final class GoogleAuth: ObservableObject {
 
     /// Forgets the tokens (and revokes them at Google) but keeps the client, so signing in again is one click.
     func signOut() {
-        if let token = refreshToken {
-            var req = URLRequest(url: URL(string: "https://oauth2.googleapis.com/revoke")!)
-            req.httpMethod = "POST"
-            req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-            req.httpBody = Self.formBody(["token": token])
-            URLSession.shared.dataTask(with: req).resume()
-        }
+        let token = refreshToken
         dropSession()
+        guard let token else { return }
+        revokeFailed = false
+        let started = session
+        Task {
+            let revoked = await Self.revoke(token)
+            if !revoked, session == started { revokeFailed = true }
+        }
+    }
+
+    /// Whether the token is certainly dead at Google.
+    nonisolated static func revoke(_ token: String, at url: URL = URL(string: "https://oauth2.googleapis.com/revoke")!) async -> Bool {
+        var req = URLRequest(url: url)
+        req.httpMethod = "POST"
+        req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        req.httpBody = formBody(["token": token])
+        guard let (data, response) = try? await HTTP.session.data(for: req) else { return false }
+        if (response as? HTTPURLResponse)?.statusCode == 200 { return true }
+        // Already revoked or expired.
+        return (try? JSONDecoder().decode(TokenError.self, from: data))?.error == "invalid_token"
     }
 
     /// Removes the client too.
@@ -218,7 +234,7 @@ final class GoogleAuth: ObservableObject {
         req.httpMethod = "POST"
         req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         req.httpBody = formBody(form)
-        let (data, response) = try await URLSession.shared.data(for: req)
+        let (data, response) = try await HTTP.session.data(for: req)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
             if let err = try? JSONDecoder().decode(TokenError.self, from: data) {
@@ -230,7 +246,7 @@ final class GoogleAuth: ObservableObject {
         return try JSONDecoder().decode(TokenResponse.self, from: data)
     }
 
-    private static func formBody(_ form: [String: String]) -> Data {
+    nonisolated private static func formBody(_ form: [String: String]) -> Data {
         var allowed = CharacterSet.alphanumerics
         allowed.insert(charactersIn: "-._~")
         return form.map { key, value in

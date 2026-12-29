@@ -201,7 +201,7 @@ struct TaskRow: View {
                 .lineLimit(2)
         }
 
-        let links = (task.links ?? []).filter { $0.link != nil }
+        let links = (task.links ?? []).filter { $0.url != nil }
         if showsDueChip || !links.isEmpty || expanded {
             HStack(spacing: 6) {
                 if showsDueChip, let due = task.dueDate {
@@ -213,7 +213,7 @@ struct TaskRow: View {
                 }
                 ForEach(links, id: \.self) { link in
                     ChipButton(icon: Self.icon(for: link.type), label: link.description?.isEmpty == false ? link.description! : "Link") {
-                        if let url = link.link.flatMap(URL.init(string:)) { NSWorkspace.shared.open(url) }
+                        if let url = link.url { NSWorkspace.shared.open(url) }
                     }
                 }
                 if expanded {
@@ -221,7 +221,7 @@ struct TaskRow: View {
                     if canHaveSubtasks {
                         IconButton(icon: "arrow.turn.down.right", help: "Add Subtask") { store.addingSubtaskTo = store.rowID(task) }
                     }
-                    if let link = task.webViewLink.flatMap(URL.init(string:)) {
+                    if let link = task.webViewURL {
                         IconButton(icon: "arrow.up.forward.square", help: "Open in Google Tasks") { NSWorkspace.shared.open(link) }
                     }
                     IconButton(icon: "trash", help: "Delete") { withAnimation(.snappy) { store.delete(task, in: listID) } }
@@ -278,7 +278,7 @@ struct TaskRow: View {
             }
             Divider()
         }
-        if let link = task.webViewLink.flatMap(URL.init(string:)) {
+        if let link = task.webViewURL {
             Button("Open in Google Tasks") { NSWorkspace.shared.open(link) }
         }
         Button("Copy Title") {

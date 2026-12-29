@@ -64,6 +64,7 @@ final class TaskStore: ObservableObject {
     private let api: TasksService
     private let defaults: UserDefaults
     private let cacheURL: URL?
+    private let httpCacheDirectory: URL?
 
     /// Bumped on sign-out: work that started for the previous account is dropped when it lands.
     private var session = 0
@@ -85,11 +86,12 @@ final class TaskStore: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
 
     init(auth: AuthSession, api: TasksService, defaults: UserDefaults = .standard, cacheURL: URL? = TaskStore.defaultCacheURL,
-         reconcileDelay: Duration = .milliseconds(800)) {
+         httpCacheDirectory: URL? = HTTP.legacyCacheDirectory, reconcileDelay: Duration = .milliseconds(800)) {
         self.auth = auth
         self.api = api
         self.defaults = defaults
         self.cacheURL = cacheURL
+        self.httpCacheDirectory = httpCacheDirectory
         self.reconcileDelay = reconcileDelay
         showingToday = defaults.object(forKey: "showingToday") as? Bool ?? true
         loadCache()
@@ -261,6 +263,7 @@ final class TaskStore: ObservableObject {
         failedWrites = []
         syncProblem = nil
         if let cacheURL { try? FileManager.default.removeItem(at: cacheURL) }
+        if let httpCacheDirectory { HTTP.removeLegacyCache(in: httpCacheDirectory) }
     }
 
     // MARK: Task edits

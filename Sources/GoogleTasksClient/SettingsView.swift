@@ -28,6 +28,11 @@ struct SettingsView: View {
                 } else {
                     Text("Not connected. Click the menu bar icon to sign in.")
                         .foregroundStyle(.secondary)
+                    if auth.revokeFailed {
+                        Text("Couldn’t revoke access at Google. Remove it in your [Google Account](https://myaccount.google.com/connections).")
+                            .foregroundStyle(.red)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if auth.client != nil {
                         HStack {
                             Spacer()
