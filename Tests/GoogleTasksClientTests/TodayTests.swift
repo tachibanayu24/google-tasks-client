@@ -13,7 +13,8 @@ import Testing
 
     func makeStore() async -> TaskStore {
         let defaults = UserDefaults(suiteName: "GoogleTasksClientTests-" + UUID().uuidString)!
-        let store = TaskStore(auth: auth, api: google, defaults: defaults, cacheURL: nil, reconcileDelay: .zero)
+        let store = TaskStore(auth: auth, api: google, defaults: defaults, cacheURL: nil, httpCacheDirectory: nil,
+                              reconcileDelay: .zero)
         await store.refresh()
         return store
     }

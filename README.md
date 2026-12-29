@@ -120,8 +120,8 @@ Google account, global shortcut (none by default), theme, opacity, text size, la
 - **Network.** The app connects to `accounts.google.com` (in your browser) and `oauth2.googleapis.com` to sign in, and to `tasks.googleapis.com` for your tasks.
 - **Permission.** It asks for one scope, `https://www.googleapis.com/auth/tasks`, which lets it read and edit your tasks.
 - **Credentials.** Your OAuth client and refresh token are stored in your login keychain.
-- **Cache.** A copy of your lists is kept in `~/Library/Application Support/com.tachibanayu24.GoogleTasksClient/cache.json`, readable only by your macOS user.
-- **Signing out.** *Sign Out* in Settings revokes the token at Google and deletes the cache. The OAuth client stays in the keychain so you can sign in again; *Forget OAuth Client…* removes it.
+- **Cache.** A copy of your lists is kept in `~/Library/Application Support/com.tachibanayu24.GoogleTasksClient/cache.json`, readable only by your macOS user. Network requests and responses aren't cached on disk, and a cache left by an earlier version is deleted at launch.
+- **Signing out.** *Sign Out* in Settings revokes the token at Google and deletes the cache. If Google can't be reached, Settings tells you so and links to your Google Account, where you can remove the access. The OAuth client stays in the keychain so you can sign in again; *Forget OAuth Client…* removes it.
 
 ## How it works
 
