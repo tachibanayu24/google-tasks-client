@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Google Tasks in your Mac's menu bar.</strong><br>
-  See what's due at a glance, get through it, and enjoy the confetti.
+  See how many tasks are due today, and add, edit and complete them without opening a browser.
 </p>
 
 <p align="center">
@@ -19,34 +19,36 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.jpg">
-    <img src="docs/hero-light.jpg" width="820" alt="The Today view hanging from the menu bar: overdue and today's tasks across all lists, with a progress ring">
+    <img src="docs/hero-light.jpg" width="820" alt="The Today view under the menu bar: two overdue tasks, two due today and one done, with a progress ring">
   </picture>
 </p>
 
 ## Features
 
-- **A glance is enough.** The menu bar shows how many tasks are due today or overdue, across every list, next to a ring that fills as you complete them. Nothing due shows a calm check mark. Once everything is done, it turns into a party popper.
+- **Today's count in the menu bar.** The number of tasks due today or overdue, across all your lists, next to a ring that fills as you complete them. It becomes a check mark when nothing is due, and a party popper when you've finished everything that was.
+- **One view for today.** Overdue tasks, tasks due today and the ones you've already done, from every list. Right-click a task to postpone it to tomorrow.
+- **All your lists.** Each list is a tab, sorted by due date. Add subtasks, notes and dates, move tasks between lists, and create or rename lists.
+- **No waiting on the network.** Edits show up immediately and are sent to Google in the background, in the order you made them.
+- **Keyboard shortcuts.** Add tasks, switch tabs and refresh from the keyboard, and set a global shortcut to open the panel from any app.
+- **Liquid Glass.** Light and dark, with adjustable opacity and text size.
+- **Straight to Google.** The app signs in with an OAuth client you create yourself. There is no server in between and no telemetry.
 
-  <img src="docs/menubar.png" width="360" alt="The menu bar item: a progress ring with the count, a check mark, and a party popper">
+<p align="center"><img src="docs/menubar.png" width="360" alt="The menu bar item in dark and light: a progress ring with the number 4, a check mark, and a party popper"></p>
 
-- **Today, across lists.** Open it for one view of what's overdue, what's due today and what you've already done. Postpone to tomorrow with a right-click.
-- **Every list, too.** Each list is a tab, soonest due first. Add, edit and complete tasks. Nest subtasks, set dates, write notes, move tasks between lists, and create or rename lists. Deleting lists and clearing completed tasks are left to Google Tasks, so nothing irreversible is one stray click away.
-- **Instant.** Edits show immediately and sync in the background, in order. Changes made elsewhere arrive within half a minute while the panel is open, and within five minutes in the menu bar.
-- **Liquid Glass**, in light and dark, from crystal clear to tinted.
-- **Your keys, your data.** It talks to Google directly with an OAuth client you create. There's no server in between and no telemetry.
-
-<p align="center">
-  <img src="docs/list.jpg" width="400" alt="A list: tasks with subtasks, notes and due dates">
-  <img src="docs/all-done.jpg" width="400" alt="Everything done for today: confetti">
-</p>
-
-### What it doesn't do
-
-It does only what the [Google Tasks API](https://developers.google.com/workspace/tasks/reference/rest) allows. The API can't read or set a task's **time** (dates only), **repeat** rules, **stars** or **reminders**, and it can't reorder lists, so neither can this app. Tasks with those still show up. To edit those details, use Google Tasks itself (every task has *Open in Google Tasks*).
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/list.jpg" alt="The My Tasks list, with subtasks, notes and due dates"></td>
+    <td width="50%" valign="top"><img src="docs/all-done.jpg" alt="The Today view with every task done and confetti falling"></td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>A list</strong>: soonest due first, with subtasks under their parent.</td>
+    <td valign="top"><strong>All done</strong>: confetti when you complete the last task due today.</td>
+  </tr>
+</table>
 
 ## Install
 
-Requires macOS 26 (Tahoe) or later, and Xcode 26 (Swift 6.2) to build.
+Requires an Apple silicon Mac with macOS 26 or later, and Xcode 26 (Swift 6.2) to build.
 
 ```sh
 git clone https://github.com/tachibanayu24/google-tasks-client.git
@@ -54,139 +56,127 @@ cd google-tasks-client
 ./scripts/build-app.sh --install   # builds, copies to /Applications and launches
 ```
 
-The app lives in the menu bar, with no Dock icon. It is ad-hoc signed, so build it on the Mac that runs it.
+The app lives in the menu bar (no Dock icon). It is ad-hoc signed, so build it on the Mac that runs it.
 
 ## Connect your Google account
 
-The app ships without any Google credentials. You use your own OAuth client, which takes about five minutes to set up once. The panel shows these steps too, with links.
+The app ships without Google credentials, so you create an OAuth client of your own once. The panel shows a short version of these steps the first time it opens.
 
-1. **Create a project** in the [Google Cloud console](https://console.cloud.google.com/projectcreate) (any name).
-2. **Enable the API:** open [Google Tasks API](https://console.cloud.google.com/apis/library/tasks.googleapis.com) and click *Enable*.
-3. **Set up the consent screen:** open [Google Auth Platform → Branding](https://console.cloud.google.com/auth/branding) and click *Get started*.
-   - Choose **External** and fill in an app name and your email.
-   - The app name can't contain "Google". Something like *My Tasks* works.
-4. **Publish it:** open [Audience](https://console.cloud.google.com/auth/audience) and click **Publish app** → *Confirm*.
-   - While a project is in *Testing*, Google ends sign-ins after 7 days.
-   - Publishing doesn't make anything public. There's no review to wait for when only you use it.
-5. **Create the client:** open [Clients](https://console.cloud.google.com/auth/clients), click *Create client*, choose Application type **Desktop app**, and click *Create*. Copy the **Client ID** and **Client secret**.
-6. **Sign in:** click the menu bar item, paste both, and press *Sign in with Google*.
-   - Google warns that the app isn't verified. It's your own app, so choose *Advanced* → *Go to …* and allow access to Google Tasks.
+1. **Create a project** in the [Google Cloud console](https://console.cloud.google.com/projectcreate).
+2. **Enable the API.** Open the [Google Tasks API](https://console.cloud.google.com/apis/library/tasks.googleapis.com) page and enable it for that project.
+3. **Set up the consent screen** under [Branding](https://console.cloud.google.com/auth/branding). Choose **External** as the audience, and an app name without "Google" in it, such as *My Tasks*.
+4. **Publish it.** Open [Audience](https://console.cloud.google.com/auth/audience) and press **Publish app**. If you leave the project in *Testing*, Google signs you out [after 7 days](https://support.google.com/cloud/answer/15549945).
+5. **Create the client** under [Clients](https://console.cloud.google.com/auth/clients), with **Desktop app** as the application type. Copy its client ID and client secret.
+6. **Sign in.** Click the menu bar item, paste both values and press **Sign in with Google**. Your browser opens. When Google warns that the app isn't verified, that is the client you just made: choose *Advanced* and continue.
 
 ## Usage
 
+### Panel
+
 | | |
 |---|---|
-| Click the menu bar item | Open or close the panel (clicking elsewhere, `Esc` or switching apps closes it too) |
+| Click the menu bar item | Open or close the panel |
+| `Esc`, `⌘W`, `⌘H`, a click elsewhere, or switching apps | Close the panel |
 | Right-click the menu bar item | Refresh, Open Google Tasks, Settings, Quit |
-| `⌘N` | New task (from Today: due today, in your first list) |
-| `⌘⌥0`, `⌘1`…`⌘9` | Today, a list (`⌘9` = the last one) |
+| `⌘N` | New task |
+| `⌘⌥0` | Today |
+| `⌘1`…`⌘8`, `⌘9` | Go to a list, `⌘9` = last |
 | `⌃Tab` / `⌃⇧Tab`, `⌘⇧]` / `⌘⇧[` | Next / previous tab |
 | `⌘R` | Refresh |
 | `⌘+` `⌘-` `⌘0` | Text size |
 | `⌘,` | Settings |
 | `⌘Q` twice | Quit (a single press only shows a hint) |
 
-**On a task**
+While a text field is being edited, the first `Esc` leaves the field. If the menu bar item is hidden, open the app again from `/Applications` to show the panel.
 
-- Click the circle to complete it (click again right away to take it back).
-- Click the title to rename it.
-- Click the row for notes, the date and more actions.
-- Right-click for subtasks, *Move to* another list, *Postpone to Tomorrow*, *Open in Google Tasks* and *Delete*.
-- *Make Subtask* nests a task under the one above it, and *Move Out of Subtask* lifts it back.
+### Tasks
 
-**Settings:** your account, an optional global shortcut, theme, opacity, text size and launch at login.
+| | |
+|---|---|
+| Type in *Add a task* and press `Return` | Add it to the list. From Today, it goes to your first list, due today |
+| Click the circle | Complete the task and its open subtasks; click again to reopen the task |
+| Click the title | Rename |
+| Click the row | Show notes, the date and buttons to add a subtask, open in Google Tasks or delete |
+| Click the date | Change or remove it |
+| Right-click, in a list | Add Subtask, Make Subtask, Move Out of Subtask, Move to another list, Open in Google Tasks, Copy Title, Delete |
+| Right-click, in Today | Postpone to Tomorrow, Open in Google Tasks, Copy Title, Delete |
+
+*Make Subtask* nests a task under the one above it. *Delete* also deletes the subtasks, and it doesn't ask first.
+
+### Lists
+
+| | |
+|---|---|
+| `+` next to the tabs | New list |
+| Right-click a tab | Rename |
+| *Completed*, at the bottom of a list | Show or hide completed tasks |
+
+### Settings (`⌘,`)
+
+Google account, global shortcut (none by default), theme, opacity, text size, launch at login.
 
 ## Privacy
 
-- **Network:** the app talks only to Google: `accounts.google.com` and `oauth2.googleapis.com` to sign in, and `tasks.googleapis.com` for your tasks. There is no analytics or telemetry, and no server of ours.
-- **Permissions:** it requests a single scope, `https://www.googleapis.com/auth/tasks`, to read and edit your tasks.
-- **On disk:**
-  - Your OAuth client and refresh token are in your login keychain.
-  - A cache of your lists is in `~/Library/Application Support/com.tachibanayu24.GoogleTasksClient/cache.json`, readable only by your user. It is removed when you sign out.
-  - Settings are kept in the app's preferences.
-- **Signing out** (Settings) revokes the token at Google.
-
-## Troubleshooting
-
-<details>
-<summary><strong>"Access blocked: … has not completed the Google verification process"</strong></summary>
-
-The consent screen is still in *Testing*, and your account isn't listed as a test user. [Publish the app](https://console.cloud.google.com/auth/audience) (step 4).
-</details>
-
-<details>
-<summary><strong>Signed out after about a week</strong></summary>
-
-Google expires sign-ins of projects in *Testing* after 7 days. [Publish the app](https://console.cloud.google.com/auth/audience), then sign in again.
-</details>
-
-<details>
-<summary><strong>"Error 400: redirect_uri_mismatch" or "invalid_client"</strong></summary>
-
-The client must be of type **Desktop app**, not *Web application*. Create a new one (step 5) and paste its ID and secret.
-</details>
-
-<details>
-<summary><strong>macOS asks for keychain access after an update</strong></summary>
-
-Each build is signed anew, so macOS asks once whether the new build may read the saved sign-in. Choose *Always Allow*.
-</details>
-
-<details>
-<summary><strong>The menu bar item is missing</strong></summary>
-
-On a Mac with a notch, items that don't fit in a crowded menu bar hide behind it. Make room by turning off items you don't need in System Settings → Menu Bar, then ⌘-drag the item where you like; the app remembers the spot. A global shortcut (Settings) opens the panel even while the item is hidden.
-</details>
-
-<details>
-<summary><strong>The count differs from what I see in Google Tasks</strong></summary>
-
-The menu bar counts open tasks **with a date of today or earlier**, in all lists. Tasks without a date aren't counted.
-</details>
+- **Network.** The app connects to `accounts.google.com` (in your browser) and `oauth2.googleapis.com` to sign in, and to `tasks.googleapis.com` for your tasks.
+- **Permission.** It asks for one scope, `https://www.googleapis.com/auth/tasks`, which lets it read and edit your tasks.
+- **Credentials.** Your OAuth client and refresh token are stored in your login keychain.
+- **Cache.** A copy of your lists is kept in `~/Library/Application Support/com.tachibanayu24.GoogleTasksClient/cache.json`, readable only by your macOS user.
+- **Signing out.** *Sign Out* in Settings revokes the token at Google and deletes the cache. The OAuth client stays in the keychain so you can sign in again; *Forget OAuth Client…* removes it.
 
 ## How it works
 
 | | |
 |---|---|
-| [`GoogleAuth`](Sources/GoogleTasksClient/GoogleAuth.swift) | Installed-app OAuth with PKCE. A one-shot server on `127.0.0.1` receives the redirect, and refresh tokens are kept in the keychain. |
-| [`TasksAPI`](Sources/GoogleTasksClient/TasksAPI.swift) | A thin async client for Tasks API v1 |
-| [`TaskStore`](Sources/GoogleTasksClient/TaskStore.swift) | The local mirror of all lists (details below) |
-| [`PanelController`](Sources/GoogleTasksClient/PanelController.swift) | The menu bar item and the non-activating glass panel it opens |
+| [`GoogleAuth`](Sources/GoogleTasksClient/GoogleAuth.swift) | OAuth for installed apps, with PKCE. A server on `127.0.0.1` runs during sign-in to receive the redirect |
+| [`TasksAPI`](Sources/GoogleTasksClient/TasksAPI.swift) | A small async client for the Google Tasks API |
+| [`TaskStore`](Sources/GoogleTasksClient/TaskStore.swift) | The local copy of all lists: edits, the write queue, syncing, the cache |
+| [`PanelController`](Sources/GoogleTasksClient/PanelController.swift) | The menu bar item and the panel, which takes the keyboard without activating the app |
 | [`TodayView`](Sources/GoogleTasksClient/TodayView.swift), [`TaskListView`](Sources/GoogleTasksClient/TaskListView.swift), [`ListTabBar`](Sources/GoogleTasksClient/ListTabBar.swift) | The SwiftUI views |
 
-**`TaskStore`**
+An edit changes the local copy first, then goes to Google through a serial queue. When the queue is empty, the lists it touched are read again and Google's version replaces the local one. A read that overlaps an edit is discarded, so it can't undo what you just did.
 
-- Edits apply locally first, then go to Google through one serial queue.
-- Once the queue drains, the lists it touched are re-read, and the server's order and ids take over.
-- A fetch that overlapped a local edit or a write is dropped, so a sync can never undo what you just did.
+All lists are read again every 30 seconds while the panel is open and every 5 minutes while it's closed, as well as at launch, when the panel opens, after waking from sleep and at midnight.
 
-The menu bar count is refreshed every 5 minutes, after waking from sleep and at midnight, and every 30 seconds while the panel is open.
+`Vendor/` holds [KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts), patched to compile its English strings in so that the app needs no SwiftPM resource bundle.
 
-`Vendor/` holds [KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts), patched to compile its English strings in. That way the app needs no SwiftPM resource bundle, which SwiftPM's generated lookup can't find inside a signed app.
+## Limitations
+
+- **Only what the API offers.** The [Google Tasks API](https://developers.google.com/workspace/tasks/reference/rest) handles dates but not times, and has no fields for repeats or stars. Use Google Tasks for those.
+- **No deadlines.** The date shown and edited here is a task's scheduled date. The separate *deadline* field isn't displayed.
+- **No manual ordering.** Tasks are sorted by date, and lists keep Google's order.
+- **Lists can't be deleted**, and completed tasks can't be cleared in bulk. Do that in Google Tasks.
+- **Editing needs a connection.** An edit that can't be sent isn't retried. The app shows a message, and the next successful sync restores Google's version.
+- **One Google account at a time.**
+- **Private AppKit hooks** keep the glass looking the same with and without focus. A future macOS update could break that.
 
 ## Development
 
 ```sh
 swift build                        # compile
-swift test                         # store, sync and sign-in tests against an in-memory Google Tasks
+swift test                         # store, sync and sign-in tests; no Google account needed
+./scripts/build-app.sh             # build/Google Tasks Client.app
 ./scripts/build-app.sh --dev       # "Google Tasks Client Dev.app": its own bundle id, settings and account
-./scripts/docs/capture.sh          # regenerate the images in docs/ (sample data, no account needed)
+./scripts/docs/capture.sh          # regenerate the images in docs/ from sample data (takes over the screen)
 swift scripts/make-icon.swift      # regenerate the icon
 ```
 
-The dev app never takes the keyboard on its own. It can be driven with distributed notifications, without touching the keyboard or mouse:
+The dev app takes the keyboard only when asked to, and responds to these distributed notifications:
 
 | Notification | Effect |
 |---|---|
-| `GoogleTasksClientDev.demo` | Load sample lists and tasks (edits stay local; nothing is sent to Google) |
+| `GoogleTasksClientDev.demo` | Load sample lists and tasks; edits stay local |
 | `GoogleTasksClientDev.preview` | Open the panel without taking the keyboard |
-| `GoogleTasksClientDev.toggle` | Open or close the panel |
+| `GoogleTasksClientDev.toggle` | Open or close the panel, with the keyboard |
 | `GoogleTasksClientDev.next` | Next tab |
-| `GoogleTasksClientDev.finish` | Complete everything due today (to see the celebration) |
+| `GoogleTasksClientDev.finish` | Complete everything due today |
 | `GoogleTasksClientDev.settings` | Open Settings |
-| `GoogleTasksClientDev.zoom` | Ready the panel for a documentation capture (on a 1x display: shown at twice its size, so the images are Retina-quality anywhere) |
+| `GoogleTasksClientDev.zoom` | Prepare the panel for `capture.sh` |
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
+
+## Related
+
+[google-tasks-mcp](https://github.com/tachibanayu24/google-tasks-mcp), by the same author, is a separate MCP server that lets Claude work with Google Tasks.
 
 ## License
 
